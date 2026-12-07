@@ -1,22 +1,25 @@
 /* Beecrowd 1175 - Troca em Vetor I. Autor: Gabriela. */
 #include <stdio.h>
-#define TAMANHO 20
+
+enum { TAMANHO = 20 };
 
 int main(void) {
-    int n[TAMANHO], i, auxiliar;
+    int entrada[TAMANHO];
+    int invertido[TAMANHO];
 
-    for (i = 0; i < TAMANHO; i++) {
-        if (scanf("%d", &n[i]) != 1) {
+    for (int indice = 0; indice < TAMANHO; indice++) {
+        if (scanf("%d", &entrada[indice]) != 1) {
             return 0;
         }
     }
-    for (i = 0; i < TAMANHO / 2; i++) {
-        auxiliar = n[i];
-        n[i] = n[TAMANHO - 1 - i];
-        n[TAMANHO - 1 - i] = auxiliar;
+
+    for (int origem = 0; origem < TAMANHO; origem++) {
+        int destino = TAMANHO - 1 - origem;
+        invertido[destino] = entrada[origem];
     }
-    for (i = 0; i < TAMANHO; i++) {
-        printf("N[%d] = %d\n", i, n[i]);
+
+    for (int indice = 0; indice < TAMANHO; indice++) {
+        printf("N[%d] = %d\n", indice, invertido[indice]);
     }
     return 0;
 }
