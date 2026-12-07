@@ -1,99 +1,51 @@
 # Fliperama do ASH
 
-Projeto de terminal organizado por Gabriela para a disciplina PCAP. O programa
-possui quatro jogos, placar salvo e uma área para cadastrar jogadores.
+Gabriela · PCAP · Aulas 20 a 23
 
-## O que o programa faz
+## O que faz
 
-- Abre os jogos Adivinhe o Número, Pedra-Papel-Tesoura e Par ou Ímpar;
-- Acrescenta o jogo autoral Quiz de Informática;
-- Conta quantas vezes cada jogo foi aberto;
-- Cadastra, lista, altera e exclui jogadores;
-- Mostra um ranking com os dez jogadores que mais participaram;
-- Salva o placar e o cadastro em arquivos CSV.
+Menu com Adivinhe o Número, Pedra-Papel-Tesoura, Par ou Ímpar e Quiz de Informática. O cadastro inclui, lista, altera, exclui e restaura a última ficha removida na sessão.
 
 ## Como executar
 
 ```bash
 cd fliperama
-python3 main.py
+python main.py
 ```
 
-## Arquivos do projeto
+Escolha um jogo de `[1]` a `[4]`. O cadastro fica em `[5]` e a opção `[0]` grava o placar e o cadastro.
 
-- `main.py`: apresenta o menu e chama cada parte do programa;
-- `telas.py`: desenha títulos e linhas;
-- `modulos.py`: reúne as funções que validam as respostas;
-- `placar.py`: lê e salva as contagens dos jogos;
-- `jogadores.py`: possui cadastro, busca, ranking, alteração e exclusão;
-- `adivinhe.py`, `ppt.py`, `parimpar.py` e `meujogo.py`: arquivos dos jogos;
-- `placar.csv` e `jogadores.csv`: dados salvos;
-- `README-meujogo.md`: explicação do Quiz de Informática.
+## Arquivos
 
-A função `ler_texto()` está no `modulos.py` porque ela pode ser usada por
-qualquer parte que precise validar um texto. Com isso, o `jogadores.py` não
-precisa repetir o mesmo laço de validação em várias funções.
+`main.py` liga o menu aos jogos. `jogadores.py` cuida do cadastro e `placar.py` conta as partidas. O cadastro é lido de `jogadores.csv` e o placar de `placar.csv`. A regra do Quiz está no [README do jogo](README-meujogo.md).
 
-## Como o projeto foi construído
+`ler_texto` fica em `modulos.py` para o menu e o cadastro usarem a mesma validação. Quando `buscar` devolve `-1`, o apelido não foi encontrado. Sem esse teste, Python usaria a última ficha da lista.
 
-- Aula 20: os jogos foram separados em módulos e colocados no menu;
-- Aula 21: o placar começou a ser salvo em arquivo;
-- Aula 22: foi criado o cadastro com as operações de incluir, ler, alterar e
-  excluir;
-- Aula 23: campos vazios foram bloqueados e a documentação foi finalizada.
+## Como foi construído
+
+As Aulas 20 a 23 passaram por menu, placar, cadastro e validação. O cadastro agora usa o módulo `csv`, que mantém nomes com vírgula.
 
 ## Exemplo de execução
 
+Trecho de um teste do Quiz com um cadastro temporário:
+
 ```text
-============================================
-              FLIPERAMA DO ASH
-============================================
-1 - Jogo Adivinhe o Numero
-2 - Jogo Pedra, Papel e Tesoura
-3 - Jogo Par ou Impar
-4 - Quiz de Informatica
-5 - Cadastro de Jogadores
-0 - Sair do Fliperama
-============================================
-Escolha uma opcao: 4
-Quem vai jogar? Digite o apelido: gabi
+Total de acertos: 3 de 3.
+VOCE VENCEU O QUIZ!
+Quiz de Informatica: 2x
 ```
-
-## O que ainda não funciona
-
-- Nomes com vírgula não podem ser usados, pois a vírgula separa os campos do
-  arquivo CSV;
-- O Quiz de Informática ainda tem somente três perguntas fixas.
 
 ## Autoavaliação
 
-Conceito que eu acredito que o trabalho vale: **B**
+Meta A.
 
-### Mapa do projeto
+| Critério | Evidência |
+|---|---|
+| 1. Estrutura | Cabeçalho e docstrings em `jogadores.py`. |
+| 2. Cadastro | CRUD, Top 10 e opção de desfazer em `jogadores.py`, linhas 20–151 e 172–198. |
+| 3. Busca | `jogadores.py`, linhas 76–87, e `main.py`, linhas 84–93. |
+| 4. Persistência | `jogadores.py`, linhas 153–169. Três apelidos já usados na versão em C foram cadastrados pelo menu e conferidos ao reabrir. |
+| 5. Documentação | Seis seções, um exemplo e a explicação do índice `-1`. |
+| 6. Jogo próprio | Quiz na opção `[4]`. Tabela de reúso no README do jogo. |
 
-| Parte | Arquivo | Função principal |
-|---|---|---|
-| Adivinhe o Número | `adivinhe.py` | `jogar_adivinhe` |
-| Pedra-Papel-Tesoura | `ppt.py` | `jogar_ppt` |
-| Par ou Ímpar | `parimpar.py` | `jogar_parimpar` |
-| Quiz de Informática | `meujogo.py` | `jogar_meujogo` |
-| Cadastro | `jogadores.py` | `menu_jogadores` |
-| Ranking | `jogadores.py` | `listar` |
-| Arquivos do placar | `placar.py` | `carregar_placar` e `salvar_placar` |
-
-### Critérios e provas
-
-| Critério | Nível | Prova no projeto |
-|---|---|---|
-| 1. Estrutura e registro | B | cabeçalho e oito docstrings em `jogadores.py` |
-| 2. Operações do cadastro | B | funções `cadastrar`, `listar`, `alterar` e `excluir` |
-| 3. Busca e índice | B | função `buscar` e verificação de `-1` |
-| 4. Persistência | B | funções de salvar e carregar dos arquivos CSV |
-| 5. Documentação | B | os dois arquivos README e este exemplo de execução |
-| 6. Jogo autoral | B | Quiz em `meujogo.py` e opção 4 do `main.py` |
-
-### Uso de IA
-
-Usei o ChatGPT para ajudar a conferir os requisitos, organizar os arquivos e
-testar o programa. Revisei o código para entender o menu, as validações, o
-cadastro e as regras dos jogos.
+ChatGPT e Codex ajudaram na conferência dos requisitos, no código, nos testes e na documentação.

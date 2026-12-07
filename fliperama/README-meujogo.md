@@ -1,45 +1,26 @@
 # Quiz de Informática
 
-Jogo criado para o Fliperama da Gabriela. Ele abre pela opção `[4]` do menu.
+Quiz do Fliperama da Gabriela. Rode `python main.py`, escolha `[4]` e responda às três perguntas. Dois acertos dão a vitória.
 
-## A regra
+## Reúso
 
-O Quiz apresenta três perguntas básicas de informática, cada uma com três
-alternativas. Uma resposta certa vale um ponto. Para vencer, o jogador precisa
-acertar pelo menos duas perguntas.
-
-## Como jogar
-
-1. Abra o terminal dentro da pasta `fliperama`;
-2. Execute `python3 main.py`;
-3. Escolha a opção `[4]`;
-4. Digite `1`, `2` ou `3` para responder cada pergunta.
-
-## O que foi reaproveitado
-
-| Peça | Módulo | Onde aparece | Utilidade |
+| Peça | Módulo | Onde | Para quê |
 |---|---|---|---|
-| `titulo()` | `telas.py` | `meujogo.py`, linhas 40 e 65–68 | mostra o nome e o resultado do Quiz |
-| `linha()` | `telas.py` | `meujogo.py`, linha 61 | separa as perguntas |
-| `ler_opcao()` | `modulos.py` | `meujogo.py`, linha 53 | aceita somente as alternativas 1, 2 e 3 |
-| contador do jogo | `placar.py` | `main.py`, linha 80 | registra quantas vezes o Quiz foi aberto |
-| `buscar()` | `jogadores.py` | `main.py`, linhas 82–87 | encontra a ficha de quem está jogando |
+| `titulo()` | `telas.py` | `meujogo.py`, linhas 40 e 66–68 | Mostra o título e o resultado. |
+| `linha()` | `telas.py` | `meujogo.py`, linha 61 | Separa perguntas. |
+| `ler_opcao()` | `modulos.py` | `meujogo.py`, linha 53 | Aceita somente 1, 2 e 3. |
+| Placar | `placar.py` | `main.py`, linhas 89–90 | Registra o Quiz quando termina. |
+| `buscar()` | `jogadores.py` | `main.py`, linhas 85–93 | Conta a partida para o apelido certo. |
 
-## Exemplo de execução
+## Exemplo de uma partida
 
 ```text
-============================================
-            QUIZ DE INFORMATICA
-============================================
-Pergunta 1 de 3
-Qual componente executa as instrucoes do computador?
-[1] Teclado
-[2] Processador
-[3] Monitor
-Resposta: 2
-Resposta correta!
+Pergunta 3 de 3
+Qual comando mostra uma mensagem na tela?
+[1] print
+[2] input
+[3] randint
+Resposta: Resposta correta!
+Total de acertos: 3 de 3.
+VOCE VENCEU O QUIZ!
 ```
-
-## Limitação
-
-O Quiz possui somente três perguntas fixas e ainda não sorteia perguntas novas.

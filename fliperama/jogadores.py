@@ -8,6 +8,7 @@
 # Conceitos  : registro, lista de listas, CRUD, busca e arquivo CSV
 # ====================================================================
 
+import csv
 from os.path import exists
 from telas import titulo, linha
 from modulos import ler_opcao, ler_texto
@@ -25,6 +26,9 @@ def cadastrar(jogadores):
     titulo('CADASTRAR JOGADOR')
 
     apelido = ler_texto('Apelido sem espacos').lower()
+    while any(caractere.isspace() for caractere in apelido) or ',' in apelido:
+        print('Use um apelido sem espacos nem virgulas.')
+        apelido = ler_texto('Apelido sem espacos').lower()
     posicao = buscar(jogadores, apelido)
 
     if posicao != -1:
@@ -103,7 +107,7 @@ def alterar(jogadores):
 
 def excluir(jogadores):
     '''
-    Exclui uma ficha somente depois de localizar e confirmar a escolha.
+    Exclui uma ficha confirmada e devolve sua posição e seus dados.
     '''
     listar(jogadores)
 
@@ -119,22 +123,37 @@ def excluir(jogadores):
         confirmar = ler_opcao('Escolha', ['1', '2'])
 
         if confirmar == '1':
-            jogadores.pop(posicao)
+            ficha = jogadores.pop(posicao)
             print('Jogador excluido.')
+            linha()
+            return posicao, ficha
         else:
             print('A exclusao foi cancelada.')
 
     linha()
+    return None
+
+
+def desfazer_exclusao(jogadores, ultima_exclusao):
+    '''Recoloca a ficha da exclusão mais recente se o apelido continuar livre.'''
+    if ultima_exclusao is None:
+        print('Nenhuma exclusao para desfazer.')
+        return None
+
+    posicao, ficha = ultima_exclusao
+    if buscar(jogadores, ficha[0]) != -1:
+        print('O apelido desta ficha ja esta em uso.')
+        return ultima_exclusao
+
+    jogadores.insert(posicao, ficha)
+    print('Cadastro de ' + ficha[0] + ' restaurado.')
+    return None
 
 
 def salvar_jogadores(jogadores):
     '''Escreve uma linha no CSV para cada ficha do cadastro.'''
-    arquivo = open(ARQUIVO, 'w')
-
-    for ficha in jogadores:
-        arquivo.write(ficha[0] + ',' + ficha[1] + ',' + ficha[2] + '\n')
-
-    arquivo.close()
+    with open(ARQUIVO, 'w', encoding='utf-8', newline='') as arquivo:
+        csv.writer(arquivo, lineterminator='\n').writerows(jogadores)
 
 
 def carregar_jogadores():
@@ -142,41 +161,39 @@ def carregar_jogadores():
     if not exists(ARQUIVO):
         return []
 
-    arquivo = open(ARQUIVO, 'r')
-    linhas = arquivo.readlines()
-    arquivo.close()
-
     jogadores = []
-
-    for linha_lida in linhas:
-        campos = linha_lida.strip().split(',')
-
-        if len(campos) == 3:
-            jogadores.append(campos)
-
+    with open(ARQUIVO, 'r', encoding='utf-8', newline='') as arquivo:
+        for campos in csv.reader(arquivo):
+            if len(campos) == 3 and campos[2].isascii() and campos[2].isdigit():
+                jogadores.append(campos)
     return jogadores
 
 
-def menu_jogadores(jogadores):
-    '''Mostra o menu e chama as quatro operacoes do cadastro.'''
+def menu_jogadores(jogadores, ultima_exclusao=None):
+    '''Mostra o menu do cadastro e mantém a última exclusão da sessão.'''
     while True:
         titulo('AREA DOS JOGADORES')
         print('[1] Cadastrar')
         print('[2] Ver ranking')
         print('[3] Alterar nome')
         print('[4] Excluir cadastro')
+        print('[5] Desfazer exclusao')
         print('[0] Voltar ao Fliperama')
         linha()
 
-        escolha = ler_opcao('Escolha', ['0', '1', '2', '3', '4'])
+        escolha = ler_opcao('Escolha', ['0', '1', '2', '3', '4', '5'])
 
         if escolha == '0':
-            break
+            return ultima_exclusao
         elif escolha == '1':
             cadastrar(jogadores)
         elif escolha == '2':
             listar(jogadores)
         elif escolha == '3':
             alterar(jogadores)
+        elif escolha == '4':
+            excluido = excluir(jogadores)
+            if excluido is not None:
+                ultima_exclusao = excluido
         else:
-            excluir(jogadores)
+            ultima_exclusao = desfazer_exclusao(jogadores, ultima_exclusao)
