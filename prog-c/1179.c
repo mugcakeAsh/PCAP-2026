@@ -1,40 +1,43 @@
 /* Beecrowd 1179 - Preenchimento de Vetor IV. Autor: Gabriela. */
 #include <stdio.h>
-#define CAPACIDADE 5
-#define TOTAL 15
 
-void imprimir(char nome[], int vetor[], int qtd) {
-    int i;
-    for (i = 0; i < qtd; i++) {
-        printf("%s[%d] = %d\n", nome, i, vetor[i]);
+enum { CAPACIDADE = 5, TOTAL = 15 };
+
+typedef struct {
+    const char *rotulo;
+    int valores[CAPACIDADE];
+    int usados;
+} Lote;
+
+static void imprimir_e_limpar(Lote *lote) {
+    for (int indice = 0; indice < lote->usados; indice++) {
+        printf("%s[%d] = %d\n", lote->rotulo, indice, lote->valores[indice]);
+    }
+    lote->usados = 0;
+}
+
+static void adicionar(Lote *lote, int valor) {
+    lote->valores[lote->usados] = valor;
+    lote->usados++;
+    if (lote->usados == CAPACIDADE) {
+        imprimir_e_limpar(lote);
     }
 }
 
 int main(void) {
-    int par[CAPACIDADE], impar[CAPACIDADE];
-    int qtd_par = 0, qtd_impar = 0, numero, i;
+    Lote pares = {.rotulo = "par"};
+    Lote impares = {.rotulo = "impar"};
 
-    for (i = 0; i < TOTAL; i++) {
+    for (int lidos = 0; lidos < TOTAL; lidos++) {
+        int numero;
         if (scanf("%d", &numero) != 1) {
             return 0;
         }
-        if (numero % 2 == 0) {
-            par[qtd_par] = numero;
-            qtd_par++;
-            if (qtd_par == CAPACIDADE) {
-                imprimir("par", par, qtd_par);
-                qtd_par = 0;
-            }
-        } else {
-            impar[qtd_impar] = numero;
-            qtd_impar++;
-            if (qtd_impar == CAPACIDADE) {
-                imprimir("impar", impar, qtd_impar);
-                qtd_impar = 0;
-            }
-        }
+        Lote *lote = numero % 2 == 0 ? &pares : &impares;
+        adicionar(lote, numero);
     }
-    imprimir("impar", impar, qtd_impar);
-    imprimir("par", par, qtd_par);
+
+    imprimir_e_limpar(&impares);
+    imprimir_e_limpar(&pares);
     return 0;
 }
