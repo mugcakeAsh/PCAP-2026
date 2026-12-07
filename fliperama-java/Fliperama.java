@@ -3,8 +3,14 @@
  * Projeto: MeuApp v5.0 - Fliperama em Java (Aulas 33 e 34)
  * Autor: Gabriela
  * LIAC: o menu valida cada escolha. Cada jogador liga o apelido
- * ao total de partidas concluídas.
+ * ao total de partidas concluídas. O cadastro é recuperado do CSV.
  */
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +22,7 @@ public class Fliperama {
     private static final Scanner ENTRADA = new Scanner(System.in);
     private static final Random SORTEIO = new Random();
     private static final String[] JOGADAS = {"PEDRA", "PAPEL", "TESOURA"};
+    private static final Path ARQUIVO = Paths.get("jogadores.csv");
 
     private static final class Jogador {
         String apelido;
@@ -62,7 +69,7 @@ public class Fliperama {
         System.out.println("[6] Excluir jogador");
         System.out.println("[7] Ranking por partidas");
         System.out.println("[8] Pedra, Papel e Tesoura");
-        System.out.println("[0] Sair");
+        System.out.println("[0] Salvar e sair");
     }
 
     private static boolean apelidoValido(String apelido) {
@@ -301,6 +308,56 @@ public class Fliperama {
         return true;
     }
 
+    private static List<Jogador> carregar() throws IOException {
+        List<Jogador> cadastro = new ArrayList<>();
+        if (Files.notExists(ARQUIVO)) {
+            return cadastro;
+        }
+
+        try (Scanner arquivo = new Scanner(ARQUIVO.toFile(), "UTF-8")) {
+            while (arquivo.hasNextLine()) {
+                String[] campos = arquivo.nextLine().split(",", -1);
+                if (campos.length != 2) {
+                    continue;
+                }
+
+                String apelido = campos[0].trim();
+                try {
+                    int partidas = Integer.parseInt(campos[1].trim());
+                    if (apelidoValido(apelido) && partidas >= 0 && buscar(cadastro, apelido) == -1) {
+                        cadastro.add(new Jogador(apelido, partidas));
+                    }
+                } catch (NumberFormatException erro) {
+                    // Pula registros incompletos e continua lendo o arquivo.
+                }
+            }
+
+            IOException falha = arquivo.ioException();
+            if (falha != null) {
+                throw falha;
+            }
+        }
+        return cadastro;
+    }
+
+    private static void salvar(List<Jogador> cadastro) throws IOException {
+        Path destino = ARQUIVO.toAbsolutePath();
+        Path temporario = Files.createTempFile(destino.getParent(), "jogadores-", ".tmp");
+        try {
+            try (PrintWriter arquivo = new PrintWriter(temporario.toFile(), "UTF-8")) {
+                for (Jogador jogador : cadastro) {
+                    arquivo.println(jogador.apelido + "," + jogador.partidas);
+                }
+                if (arquivo.checkError()) {
+                    throw new IOException("Não foi possível gravar " + ARQUIVO + ".");
+                }
+            }
+            Files.move(temporario, destino, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporario);
+        }
+    }
+
     private static boolean executar(int opcao, List<Jogador> cadastro) {
         switch (opcao) {
             case 1:
@@ -322,20 +379,23 @@ public class Fliperama {
             case 8:
                 return jogarPpt(cadastro);
             default:
-                System.out.println("Opção em preparação.");
                 return false;
         }
     }
 
-    public static void main(String[] args) {
-        List<Jogador> cadastro = new ArrayList<>();
+    public static void main(String[] args) throws IOException {
+        List<Jogador> cadastro = carregar();
+        System.out.printf("Carreguei %d jogador(es) do cadastro.%n", cadastro.size());
         mostrarMenu();
         int opcao = lerNumero("Escolha:", 0, 8);
         while (opcao > 0) {
-            executar(opcao, cadastro);
+            if (executar(opcao, cadastro)) {
+                salvar(cadastro);
+            }
             mostrarMenu();
             opcao = lerNumero("Escolha:", 0, 8);
         }
+        salvar(cadastro);
         System.out.println("Até a próxima!");
     }
 }
