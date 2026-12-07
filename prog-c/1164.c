@@ -1,17 +1,22 @@
 /* Beecrowd 1164 - Numero Perfeito. Autor: Gabriela. */
 #include <stdio.h>
 
-int eh_perfeito(int numero) {
-    int soma = 1, divisor, outro;
+static int eh_perfeito(int numero) {
     if (numero <= 1) {
         return 0;
     }
-    for (divisor = 2; divisor <= numero / divisor; divisor++) {
+
+    /* Cada divisor menor que a raiz tem um parceiro maior que a raiz. */
+    long long soma = 1;
+    for (int divisor = 2; divisor <= numero / divisor; divisor++) {
         if (numero % divisor == 0) {
-            outro = numero / divisor;
-            soma = soma + divisor;
-            if (outro != divisor) {
-                soma = soma + outro;
+            int parceiro = numero / divisor;
+            soma += divisor;
+            if (parceiro != divisor) {
+                soma += parceiro;
+            }
+            if (soma > numero) {
+                return 0;
             }
         }
     }
