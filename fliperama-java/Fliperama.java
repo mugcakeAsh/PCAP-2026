@@ -6,6 +6,7 @@
  * ao total de partidas concluídas.
  */
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
@@ -54,9 +55,9 @@ public class Fliperama {
         System.out.println("[2] Cadastrar jogador");
         System.out.println("[3] Listar jogadores");
         System.out.println("[4] Quiz de Informática (em preparação)");
-        System.out.println("[5] Alterar apelido (em preparação)");
-        System.out.println("[6] Excluir jogador (em preparação)");
-        System.out.println("[7] Ranking por partidas (em preparação)");
+        System.out.println("[5] Alterar apelido");
+        System.out.println("[6] Excluir jogador");
+        System.out.println("[7] Ranking por partidas");
         System.out.println("[8] Pedra, Papel e Tesoura (em preparação)");
         System.out.println("[0] Sair");
     }
@@ -112,12 +113,87 @@ public class Fliperama {
         }
     }
 
+    private static int escolherJogador(List<Jogador> cadastro, String mensagem) {
+        String apelido = lerApelido(mensagem);
+        if (apelido == null) {
+            return -1;
+        }
+
+        int posicao = buscar(cadastro, apelido);
+        if (posicao == -1) {
+            System.out.println("Apelido não cadastrado.");
+        }
+        return posicao;
+    }
+
+    private static boolean alterar(List<Jogador> cadastro) {
+        titulo("ALTERAR APELIDO");
+        int posicao = escolherJogador(cadastro, "Apelido atual:");
+        if (posicao == -1) {
+            return false;
+        }
+
+        String novo = lerApelido("Apelido novo:");
+        if (novo == null) {
+            return false;
+        }
+        int duplicado = buscar(cadastro, novo);
+        if (duplicado != -1 && duplicado != posicao) {
+            System.out.println("Esse apelido já está no cadastro.");
+            return false;
+        }
+
+        cadastro.get(posicao).apelido = novo;
+        System.out.println("Novo apelido: " + novo + ".");
+        return true;
+    }
+
+    private static boolean excluir(List<Jogador> cadastro) {
+        titulo("EXCLUIR JOGADOR");
+        int posicao = escolherJogador(cadastro, "Apelido a excluir:");
+        if (posicao == -1) {
+            return false;
+        }
+
+        String apelido = cadastro.get(posicao).apelido;
+        int confirma = lerNumero("Remover " + apelido + "? [1] Sim [0] Não:", 0, 1);
+        if (confirma != 1) {
+            System.out.println("Exclusão cancelada.");
+            return false;
+        }
+
+        cadastro.remove(posicao);
+        System.out.println("Cadastro removido: " + apelido + ".");
+        return true;
+    }
+
+    private static void mostrarRanking(List<Jogador> cadastro) {
+        titulo("RANKING POR PARTIDAS");
+        List<Jogador> ranking = new ArrayList<>(cadastro);
+        ranking.sort(Comparator.comparingInt((Jogador jogador) -> jogador.partidas).reversed()
+                .thenComparing(jogador -> jogador.apelido, String.CASE_INSENSITIVE_ORDER));
+        if (ranking.isEmpty()) {
+            System.out.println("O cadastro está vazio.");
+        }
+        for (int i = 0; i < ranking.size(); i++) {
+            Jogador jogador = ranking.get(i);
+            System.out.printf("%d. %s - %d partida(s)%n", i + 1, jogador.apelido, jogador.partidas);
+        }
+    }
+
     private static boolean executar(int opcao, List<Jogador> cadastro) {
         switch (opcao) {
             case 2:
                 return cadastrar(cadastro);
             case 3:
                 listar(cadastro);
+                return false;
+            case 5:
+                return alterar(cadastro);
+            case 6:
+                return excluir(cadastro);
+            case 7:
+                mostrarRanking(cadastro);
                 return false;
             default:
                 System.out.println("Opção em preparação.");
