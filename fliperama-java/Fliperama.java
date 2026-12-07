@@ -57,7 +57,7 @@ public class Fliperama {
         System.out.println("[1] Adivinhe o Número");
         System.out.println("[2] Cadastrar jogador");
         System.out.println("[3] Listar jogadores");
-        System.out.println("[4] Quiz de Informática (em preparação)");
+        System.out.println("[4] Quiz de Informática");
         System.out.println("[5] Alterar apelido");
         System.out.println("[6] Excluir jogador");
         System.out.println("[7] Ranking por partidas");
@@ -260,6 +260,47 @@ public class Fliperama {
         return true;
     }
 
+    private static boolean jogarQuiz(List<Jogador> cadastro) {
+        titulo("QUIZ DE INFORMÁTICA");
+        int posicao = escolherJogador(cadastro, "Quem vai jogar?");
+        if (posicao == -1) {
+            return false;
+        }
+
+        // Perguntas do meu jogo autoral em fliperama/meujogo.py.
+        String[][] perguntas = {
+            {"Qual componente executa as instruções do computador?", "Teclado", "Processador", "Monitor"},
+            {"Qual é a extensão de um arquivo Python?", ".jpg", ".py", ".mp3"},
+            {"Qual comando mostra uma mensagem na tela?", "print", "input", "randint"}
+        };
+        int[] respostas = {2, 2, 1};
+
+        int acertos = 0;
+        for (int i = 0; i < perguntas.length; i++) {
+            String[] pergunta = perguntas[i];
+            System.out.printf("Pergunta %d de %d%n%s%n", i + 1, perguntas.length, pergunta[0]);
+            for (int alternativa = 1; alternativa < pergunta.length; alternativa++) {
+                System.out.printf("[%d] %s%n", alternativa, pergunta[alternativa]);
+            }
+
+            int resposta = lerNumero("Resposta:", 1, pergunta.length - 1);
+            if (resposta == -1) {
+                return false;
+            }
+            if (resposta == respostas[i]) {
+                acertos++;
+                System.out.println("Resposta correta!");
+            } else {
+                System.out.println("Resposta certa: " + pergunta[respostas[i]] + ".");
+            }
+        }
+
+        contarPartida(cadastro.get(posicao));
+        System.out.printf("Total de acertos: %d de %d.%n", acertos, perguntas.length);
+        titulo(acertos >= 2 ? "VOCÊ VENCEU O QUIZ!" : "TENTE OUTRA VEZ!");
+        return true;
+    }
+
     private static boolean executar(int opcao, List<Jogador> cadastro) {
         switch (opcao) {
             case 1:
@@ -269,6 +310,8 @@ public class Fliperama {
             case 3:
                 listar(cadastro);
                 return false;
+            case 4:
+                return jogarQuiz(cadastro);
             case 5:
                 return alterar(cadastro);
             case 6:
