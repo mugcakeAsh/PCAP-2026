@@ -2,13 +2,17 @@
 #include <stdio.h>
 
 int main(void) {
-    int limite, i;
+    int limite;
 
     if (scanf("%d", &limite) != 1) {
         return 0;
     }
-    for (i = 1; i <= limite; i = i + 2) {
-        printf("%d\n", i);
+
+    /* Cada par de numeros contribui com um impar; pode sobrar um no fim. */
+    int quantidade = limite / 2 + limite % 2;
+    for (int ordem = 0; ordem < quantidade; ordem++) {
+        int impar = 2 * ordem + 1;
+        printf("%d\n", impar);
     }
     return 0;
 }
