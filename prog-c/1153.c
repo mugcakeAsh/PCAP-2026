@@ -1,16 +1,18 @@
 /* Beecrowd 1153 - Fatorial Simples. Autor: Gabriela. */
 #include <stdio.h>
 
-int main(void) {
-    int numero, i;
-    long long fatorial = 1;
+static unsigned long long fatorial(int numero) {
+    if (numero <= 1) {
+        return 1;
+    }
 
-    if (scanf("%d", &numero) != 1) {
-        return 0;
+    return (unsigned long long)numero * fatorial(numero - 1);
+}
+
+int main(void) {
+    int numero;
+    if (scanf("%d", &numero) == 1) {
+        printf("%llu\n", fatorial(numero));
     }
-    for (i = 2; i <= numero; i++) {
-        fatorial = fatorial * i;
-    }
-    printf("%lld\n", fatorial);
     return 0;
 }
