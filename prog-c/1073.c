@@ -2,13 +2,17 @@
 #include <stdio.h>
 
 int main(void) {
-    int limite, i;
+    int limite;
 
     if (scanf("%d", &limite) != 1) {
         return 0;
     }
-    for (i = 2; i <= limite; i = i + 2) {
-        printf("%d^2 = %d\n", i, i * i);
+
+    long long quadrado = 4;
+    for (long long par = 2; par <= limite; par += 2) {
+        printf("%lld^2 = %lld\n", par, quadrado);
+        /* Ao avancar de par para par + 2, o quadrado cresce em 4*par + 4. */
+        quadrado += 4 * par + 4;
     }
     return 0;
 }
