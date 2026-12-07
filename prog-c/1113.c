@@ -4,12 +4,17 @@
 int main(void) {
     int x, y;
 
-    while (scanf("%d %d", &x, &y) == 2 && x != y) {
-        if (x < y) {
-            printf("Crescente\n");
-        } else {
-            printf("Decrescente\n");
+    do {
+        if (scanf("%d %d", &x, &y) != 2) {
+            return 0;
         }
-    }
+
+        if (x < y) {
+            puts("Crescente");
+        } else if (x > y) {
+            puts("Decrescente");
+        }
+    } while (x != y);
+
     return 0;
 }
