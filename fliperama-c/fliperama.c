@@ -7,6 +7,8 @@ Os apelidos e as partidas ficam em dois vetores.
 Ao sair, o cadastro vai para um arquivo e volta na proxima abertura.
 */
 
+#include <ctype.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -17,46 +19,68 @@ Ao sair, o cadastro vai para um arquivo e volta na proxima abertura.
 #define TAM_APELIDO 20
 #define ARQUIVO "jogadores.csv"
 
-void linha() {
-    printf
-    ("======================================\n");
-
+void linha(void) {
+    puts("======================================");
 }
 
-void titulo(char texto[]){
+void titulo(const char texto[]) {
     linha();
     printf(" %s\n",texto);
     linha();
 }
 
-int ler_numero(char mensagem[], int minimo, int maximo) {
-    int numero, lidos;
+int ler_linha(char entrada[], int tamanho) {
+    if (fgets(entrada, tamanho, stdin) == NULL) {
+        puts("\nEntrada encerrada.");
+        exit(EXIT_SUCCESS);
+    }
+    size_t fim = strcspn(entrada, "\n");
+    if (entrada[fim] == '\n') {
+        entrada[fim] = '\0';
+        return 1;
+    }
+    int caractere;
+    do {
+        caractere = getchar();
+    } while (caractere != '\n' && caractere != EOF);
+    return caractere == EOF && fim < (size_t)tamanho - 1;
+}
 
-    printf(" %s:", mensagem);
-    lidos = scanf("%d", &numero);
-    while (lidos != 1 || numero < minimo || numero > maximo){
-        if (lidos == EOF) {
-            printf("\nEntrada encerrada.\n");
-            exit(EXIT_SUCCESS);
+int ler_numero(const char mensagem[], int minimo, int maximo) {
+    char entrada[80], *resto;
+    for (;;) {
+        printf("%s: ", mensagem);
+        if (ler_linha(entrada, sizeof entrada)) {
+            long numero = strtol(entrada, &resto, 10);
+            if (resto != entrada) {
+                while (isspace((unsigned char)*resto)) {
+                    resto++;
+                }
+                if (*resto == '\0' && numero >= minimo && numero <= maximo) {
+                    return (int)numero;
+                }
+            }
         }
-        if (lidos !=1){
-        scanf("%*s");
+        puts("Opcao invalida! Tente novamente.");
     }
-
-    printf("Opcao invalida! Tente novamente: ");
-    lidos = scanf("%d", &numero);
-    }
-
-    return numero;
-
 }
 
-void ler_texto(char mensagem[], char destino[]) {
-    printf("%s: ", mensagem);
-    scanf("%19s", destino);
+void ler_texto(const char mensagem[], char destino[]) {
+    char entrada[80];
+    for (;;) {
+        printf("%s: ", mensagem);
+        if (ler_linha(entrada, sizeof entrada)
+            && entrada[0] != '\0'
+            && strlen(entrada) < TAM_APELIDO
+            && strpbrk(entrada, " \t\r\v\f,") == NULL) {
+            strcpy(destino, entrada);
+            return;
+        }
+        puts("Use um apelido de ate 19 caracteres, sem espacos nem virgula.");
+    }
 }
 
-int buscar(char apelidos[][TAM_APELIDO], int qtd, char procurado[]) {
+int buscar(char apelidos[][TAM_APELIDO], int qtd, const char procurado[]) {
     int i;
 
     for (i = 0; i < qtd; i++) {
@@ -76,11 +100,6 @@ int cadastrar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
         return qtd;
     }
     ler_texto("Apelido (sem espacos)", novo);
-
-    if (strchr(novo, ',') != NULL) {
-        printf("Use um apelido sem virgula.\n");
-        return qtd;
-    }
 
     if (buscar(apelidos, qtd, novo) != -1) {
         printf("Esse apelido ja esta cadastrado. \n");
@@ -154,6 +173,10 @@ int carregar(char apelidos[][TAM_APELIDO], int partidas[]) {
     FILE *arquivo = fopen(ARQUIVO, "r");
     int qtd = 0;
     if (arquivo == NULL) {
+        if (errno != ENOENT) {
+            perror("Nao deu para ler o cadastro");
+            exit(EXIT_FAILURE);
+        }
         return 0;
     }
     while (qtd < CAPACIDADE &&
