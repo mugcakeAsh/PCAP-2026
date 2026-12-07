@@ -2,7 +2,7 @@
 Disciplina: 2026-PCAP
 Projeto : Fliperama em C
 Autor : Gabriela
-LIAC : O menu cuida do cadastro e abre o Adivinhe.
+LIAC : O menu cuida do cadastro e abre o Adivinhe ou o Par ou Impar.
 Apelidos e partidas ficam em dois vetores com a mesma posicao.
 O arquivo guarda as mudancas e volta na proxima abertura.
 */
@@ -19,6 +19,7 @@ O arquivo guarda as mudancas e volta na proxima abertura.
 #define TAM_APELIDO 20
 #define ARQUIVO "jogadores.csv"
 #define MAX_SEGREDO 100
+#define MAX_PAR_IMPAR 5
 
 void linha(void) {
     puts("======================================");
@@ -202,6 +203,28 @@ int jogar_adivinhe(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     return 1;
 }
 
+int eh_par(int numero) {
+    return numero % 2 == 0;
+}
+
+int jogar_par_impar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
+    titulo("PAR OU IMPAR");
+    int posicao = escolher_jogador(apelidos, qtd);
+    if (posicao == -1) {
+        return 0;
+    }
+
+    int aposta_par = ler_numero("Sua aposta [1] Par [0] Impar", 0, 1);
+    int seu_numero = ler_numero("Seu numero de 0 a 5", 0, MAX_PAR_IMPAR);
+    int numero_maquina = rand() % (MAX_PAR_IMPAR + 1);
+    int soma = seu_numero + numero_maquina;
+    printf("Computador: %d | Soma: %d (%s)\n", numero_maquina, soma,
+           eh_par(soma) ? "par" : "impar");
+    puts(aposta_par == eh_par(soma) ? "Voce ganhou!" : "O computador ganhou!");
+    partidas[posicao]++;
+    return 1;
+}
+
 void salvar(char apelidos[][TAM_APELIDO], int partidas[], int qtd) {
     FILE *arquivo = fopen(ARQUIVO, "w");
     int i;
@@ -243,8 +266,9 @@ void mostrar_menu(void) {
     printf("[1] Adivinhe o Numero\n");
     printf("[2] Cadastrar Jogador\n");
     printf("[3] Listar Jogadores\n");
-    printf("[4] Alterar Apelido\n");
-    printf("[5] Excluir Jogador\n");
+    printf("[4] Par ou Impar\n");
+    printf("[5] Alterar Apelido\n");
+    printf("[6] Excluir Jogador\n");
     printf("[0] Sair\n");
     linha();
 
@@ -262,7 +286,7 @@ int main(void) {
         printf("Jogadores carregados: %d\n", qtd);
     }
     mostrar_menu();
-    int opcao = ler_numero("Sua escolha", 0, 5);
+    int opcao = ler_numero("Sua escolha", 0, 6);
     while (opcao != 0) {
         int mudou = 0;
         int qtd_anterior = qtd;
@@ -277,9 +301,12 @@ int main(void) {
                 listar(apelidos, partidas, qtd);
                 break;
             case 4:
-                mudou = alterar(apelidos, qtd);
+                mudou = jogar_par_impar(apelidos, partidas, qtd);
                 break;
             case 5:
+                mudou = alterar(apelidos, qtd);
+                break;
+            case 6:
                 qtd = excluir(apelidos, partidas, qtd);
                 break;
         }
@@ -287,7 +314,7 @@ int main(void) {
             salvar(apelidos, partidas, qtd);
         }
         mostrar_menu();
-        opcao = ler_numero("Sua escolha", 0, 5);
+        opcao = ler_numero("Sua escolha", 0, 6);
     }
     salvar(apelidos, partidas, qtd);
     titulo("Ate a proxima!");
