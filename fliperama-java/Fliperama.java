@@ -9,10 +9,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.Scanner;
 
 public class Fliperama {
     private static final Scanner ENTRADA = new Scanner(System.in);
+    private static final Random SORTEIO = new Random();
+    private static final String[] JOGADAS = {"PEDRA", "PAPEL", "TESOURA"};
 
     private static final class Jogador {
         String apelido;
@@ -51,14 +54,14 @@ public class Fliperama {
 
     private static void mostrarMenu() {
         titulo("FLIPERAMA DA GABRIELA");
-        System.out.println("[1] Adivinhe o Número (em preparação)");
+        System.out.println("[1] Adivinhe o Número");
         System.out.println("[2] Cadastrar jogador");
         System.out.println("[3] Listar jogadores");
         System.out.println("[4] Quiz de Informática (em preparação)");
         System.out.println("[5] Alterar apelido");
         System.out.println("[6] Excluir jogador");
         System.out.println("[7] Ranking por partidas");
-        System.out.println("[8] Pedra, Papel e Tesoura (em preparação)");
+        System.out.println("[8] Pedra, Papel e Tesoura");
         System.out.println("[0] Sair");
     }
 
@@ -181,8 +184,86 @@ public class Fliperama {
         }
     }
 
+    private static void contarPartida(Jogador jogador) {
+        if (jogador.partidas < Integer.MAX_VALUE) {
+            jogador.partidas++;
+        }
+    }
+
+    private static boolean jogarAdivinhe(List<Jogador> cadastro) {
+        titulo("ADIVINHE O NÚMERO");
+        int posicao = escolherJogador(cadastro, "Quem vai jogar?");
+        if (posicao == -1) {
+            return false;
+        }
+
+        int segredo = SORTEIO.nextInt(100) + 1;
+        int tentativas = 0;
+        int palpite;
+        while ((palpite = lerNumero("Palpite de 1 a 100:", 1, 100)) != -1) {
+            tentativas++;
+            if (palpite == segredo) {
+                contarPartida(cadastro.get(posicao));
+                System.out.printf("Acertou em %d palpite(s)!%n", tentativas);
+                return true;
+            }
+            System.out.println(palpite < segredo ? "Tente um número maior." : "Tente um número menor.");
+        }
+        return false;
+    }
+
+    private static int lerJogada() {
+        String texto;
+        while ((texto = perguntar("Pedra, papel ou tesoura?")) != null) {
+            String escolha = texto.toUpperCase(Locale.ROOT);
+            for (int i = 0; i < JOGADAS.length; i++) {
+                if (JOGADAS[i].equals(escolha)) {
+                    return i;
+                }
+            }
+            System.out.println("Escolha pedra, papel ou tesoura.");
+        }
+        return -1;
+    }
+
+    private static boolean jogarPpt(List<Jogador> cadastro) {
+        titulo("PEDRA, PAPEL E TESOURA");
+        int posicao = escolherJogador(cadastro, "Quem vai jogar?");
+        if (posicao == -1) {
+            return false;
+        }
+
+        int pontosJogador = 0;
+        int pontosComputador = 0;
+        for (int rodada = 1; rodada <= 3; rodada++) {
+            System.out.println("Rodada " + rodada + " de 3");
+            int escolha = lerJogada();
+            if (escolha == -1) {
+                return false;
+            }
+
+            int computador = SORTEIO.nextInt(JOGADAS.length);
+            System.out.println("O computador escolheu " + JOGADAS[computador] + ".");
+            if (escolha == computador) {
+                System.out.println("Empate na rodada.");
+            } else if ((escolha + 2) % JOGADAS.length == computador) {
+                pontosJogador++;
+                System.out.println("Você venceu a rodada.");
+            } else {
+                pontosComputador++;
+                System.out.println("O computador venceu a rodada.");
+            }
+        }
+
+        contarPartida(cadastro.get(posicao));
+        System.out.printf("Placar final: você %d - %d computador.%n", pontosJogador, pontosComputador);
+        return true;
+    }
+
     private static boolean executar(int opcao, List<Jogador> cadastro) {
         switch (opcao) {
+            case 1:
+                return jogarAdivinhe(cadastro);
             case 2:
                 return cadastrar(cadastro);
             case 3:
@@ -195,6 +276,8 @@ public class Fliperama {
             case 7:
                 mostrarRanking(cadastro);
                 return false;
+            case 8:
+                return jogarPpt(cadastro);
             default:
                 System.out.println("Opção em preparação.");
                 return false;
