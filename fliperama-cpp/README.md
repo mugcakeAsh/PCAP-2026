@@ -51,12 +51,12 @@ Ao abrir, o programa mostra quantos jogadores carregou. Salva após cadastrar, a
 
 | Operação | [Versão em C](../fliperama-c/fliperama.c) | [Versão em C++](fliperama.cpp) |
 |---|---|---|
-| Ler uma opção | Linha 36, `scanf("%d", &numero)`. | Linhas 34–39, `cin >> numero` e `getline` para conferir o resto da entrada. |
-| Guardar um apelido | Linha 90, `strcpy(apelidos[qtd], novo)`. | Linhas 89–90, `push_back` no apelido e na contagem de partidas. |
-| Encontrar um jogador | Linha 63, `strcmp` compara os apelidos. | Linhas 75–76, `std::find` usa a igualdade de `string` e o resultado vira uma posição. |
-| Cadastrar | Linhas 70 e 93, a função recebe `qtd` e devolve o novo total. | Linha 79, `void cadastrar` recebe os dois `vectors` por referência. |
-| Quando o cadastro enche | Linhas 16 e 74, limite de 50 pessoas e teste de lotação. | Linhas 89–90, os `vectors` aumentam de tamanho a cada cadastro. |
-| Gravar em arquivo | Linha 138, `fopen` abre o CSV. | Linhas 301–309, `ofstream` grava a nova versão do CSV. |
+| Ler uma opção | Linhas 34–63, `fgets` lê a linha e `strtol` converte o número. | Linhas 34–39, `cin >> numero` e `getline` para conferir o resto da entrada. |
+| Guardar um apelido | Linha 111, `strcpy(apelidos[qtd], novo)`. | Linhas 89–90, `push_back` no apelido e na contagem de partidas. |
+| Encontrar um jogador | Linha 89, `strcmp` compara os apelidos. | Linhas 75–76, `std::find` usa a igualdade de `string` e o resultado vira uma posição. |
+| Cadastrar | Linhas 96 e 114, a função recebe `qtd` e devolve o novo total. | Linha 79, `void cadastrar` recebe os dois `vectors` por referência. |
+| Quando o cadastro enche | Linhas 18 e 100, limite de 50 pessoas e teste de lotação. | Linhas 89–90, os `vectors` aumentam de tamanho a cada cadastro. |
+| Gravar em arquivo | Linha 229, `fopen` abre o CSV. | Linhas 301–309, `ofstream` grava a nova versão do CSV. |
 
 ## O que o C++ decidiu por mim
 
